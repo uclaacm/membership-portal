@@ -82,6 +82,50 @@ router
     return null;
   });
 
+router.put('/event-reminder-emails', async (req, res, next) => {
+  if (req.user.isPending()) return next(new error.Forbidden());
+  const { enabled } = req.body || {};
+  if (typeof enabled !== 'boolean') {
+    return next(new error.BadRequest('enabled must be a boolean'));
+  }
+
+  try {
+    await Sequelize.transaction(async (transaction) => {
+      const user = await User.findOne({
+        where: { uuid: req.user.uuid }, transaction, lock: transaction.LOCK.UPDATE,
+      });
+      await user.update({ eventReminderEmailsEnabled: enabled }, { transaction });
+
+      if (enabled) {
+        // Restore future reminders for RSVPs that originally opted in.
+        await Sequelize.query(`
+          INSERT INTO "event_reminders"
+            ("rsvpId", "kind", "dueAt", "status", "attempts", "createdAt", "updatedAt")
+          SELECT r."id", 'one_day', e."startDate" - INTERVAL '1 day',
+                 'pending', 0, NOW(), NOW()
+          FROM "rsvps" AS r
+          JOIN "events" AS e ON e."uuid" = r."event"
+          WHERE r."user" = :userUuid
+            AND r."emailRemindersEnabled" = TRUE
+            AND e."startDate" > NOW() + INTERVAL '1 day'
+          ON CONFLICT ("rsvpId", "kind") DO NOTHING;
+        `, { replacements: { userUuid: user.uuid }, transaction });
+      } else {
+        await Sequelize.query(`
+          DELETE FROM "event_reminders" AS reminder
+          USING "rsvps" AS rsvp
+          WHERE reminder."rsvpId" = rsvp."id"
+            AND rsvp."user" = :userUuid
+            AND reminder."status" <> 'sent';
+        `, { replacements: { userUuid: user.uuid }, transaction });
+      }
+    });
+    return res.json({ error: null, eventReminderEmailsEnabled: enabled });
+  } catch (updateError) {
+    return next(updateError);
+  }
+});
+
 router
   .route('/career')
   .get((req, res, next) => {

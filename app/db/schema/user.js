@@ -31,6 +31,13 @@ module.exports = (Sequelize, db) => {
         },
       },
 
+      // Account-wide preference for event reminders; RSVP confirmations still send.
+      eventReminderEmailsEnabled: {
+        type: Sequelize.BOOLEAN,
+        allowNull: false,
+        defaultValue: true,
+      },
+
       // type of account
       //   RESTRICTED - not used currently
       //   STANDARD   - a regular member
@@ -447,6 +454,7 @@ module.exports = (Sequelize, db) => {
       lastName: this.getDataValue('lastName'),
       picture: this.getDataValue('picture'),
       email: this.getDataValue('email'),
+      eventReminderEmailsEnabled: this.getDataValue('eventReminderEmailsEnabled'),
       year: this.getDataValue('year'),
       major: this.getDataValue('major'),
       points: this.getDataValue('points'),

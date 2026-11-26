@@ -1,5 +1,6 @@
 const LOGO_CID = 'acm-wordmark@members.uclaacm.com';
 const EVENTS_URL = 'https://members.uclaacm.com/events';
+const EMAIL_PREFERENCES_URL = 'https://members.uclaacm.com/profile#event-email-preferences';
 
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, (character) => ({
@@ -30,6 +31,7 @@ function buildEventEmail({ event, kind, reminderKind = 'one_day' }) {
   const safeWhen = escapeHtml(when);
   const safeWhere = escapeHtml(where);
   const safeUrl = escapeHtml(url);
+  const safePreferencesUrl = escapeHtml(EMAIL_PREFERENCES_URL);
   const reminderCopy = REMINDER_COPY[reminderKind] || REMINDER_COPY.one_day;
   const heading = preview ? 'Your reminder preview'
     : (confirmation ? "You're on the list." : reminderCopy.heading);
@@ -84,7 +86,7 @@ function buildEventEmail({ event, kind, reminderKind = 'one_day' }) {
           <p style="margin:16px 0 0;color:#65748d;font-size:12px;line-height:1.4;">If the button does not work, visit <a href="${safeUrl}" style="color:#1e6cff;">${safeUrl}</a>.</p>
         </td></tr>
       </table>
-      <p style="max-width:600px;margin:20px 0 0;color:#65748d;font-size:12px;line-height:1.5;">${footer}<br>ACM at UCLA</p>
+      <p style="max-width:600px;margin:20px 0 0;color:#65748d;font-size:12px;line-height:1.5;">${footer}${preview ? '' : `<br><a href="${safePreferencesUrl}" style="color:#1e6cff;">Manage event reminder emails</a>`}<br>ACM at UCLA</p>
     </td></tr>
   </table>
 </body>
@@ -102,6 +104,7 @@ function buildEventEmail({ event, kind, reminderKind = 'one_day' }) {
     `View events: ${url}`,
     '',
     footer,
+    ...(!preview ? [`Manage event reminder emails: ${EMAIL_PREFERENCES_URL}`] : []),
     'ACM at UCLA',
   ].join('\n');
 

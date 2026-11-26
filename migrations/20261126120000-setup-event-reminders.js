@@ -1,11 +1,14 @@
 /** @type {import('sequelize-cli').Migration} */
 module.exports = {
   async up(queryInterface) {
-    // db-init may already have created these from the current Sequelize models.
-    // The ALTERs also upgrade databases that ran the earlier reminder migrations.
+    // db-init creates these fields on fresh installs. The same statements also
+    // upgrade databases that ran earlier versions of the reminder feature.
     await queryInterface.sequelize.query(`
       ALTER TABLE "rsvps"
         ADD COLUMN IF NOT EXISTS "emailRemindersEnabled" BOOLEAN NOT NULL DEFAULT FALSE;
+
+      ALTER TABLE "users"
+        ADD COLUMN IF NOT EXISTS "eventReminderEmailsEnabled" BOOLEAN NOT NULL DEFAULT TRUE;
 
       CREATE TABLE IF NOT EXISTS "event_reminders" (
         "id" SERIAL PRIMARY KEY,
@@ -45,7 +48,9 @@ module.exports = {
              'pending', 0, NOW(), NOW()
       FROM "rsvps" AS r
       JOIN "events" AS e ON e."uuid" = r."event"
+      JOIN "users" AS u ON u."uuid" = r."user"
       WHERE r."emailRemindersEnabled" = TRUE
+        AND u."eventReminderEmailsEnabled" = TRUE
         AND e."startDate" > NOW() + INTERVAL '1 day'
       ON CONFLICT ("rsvpId", "kind") DO NOTHING;
     `);
@@ -55,6 +60,7 @@ module.exports = {
     await queryInterface.sequelize.query(`
       DROP TABLE IF EXISTS "event_reminders";
       ALTER TABLE "rsvps" DROP COLUMN IF EXISTS "emailRemindersEnabled";
+      ALTER TABLE "users" DROP COLUMN IF EXISTS "eventReminderEmailsEnabled";
     `);
   },
 };

@@ -13,9 +13,11 @@ async function scheduleRsvpReminders(db, rsvpId, transaction) {
     SELECT r."id", schedule.kind, schedule."dueAt", 'pending', 0, NOW(), NOW()
     FROM "rsvps" AS r
     JOIN "events" AS e ON e."uuid" = r."event"
+    JOIN "users" AS u ON u."uuid" = r."user"
     CROSS JOIN LATERAL ${reminderScheduleSql('e."startDate"')} AS schedule(kind, "dueAt")
     WHERE r."id" = :rsvpId
       AND r."emailRemindersEnabled" = TRUE
+      AND u."eventReminderEmailsEnabled" = TRUE
       AND schedule."dueAt" > NOW()
       AND schedule."dueAt" < e."startDate"
     ON CONFLICT ("rsvpId", "kind") DO NOTHING;
@@ -38,9 +40,11 @@ async function reconcileEventReminders(db, eventUuid, transaction) {
     SELECT r."id", schedule.kind, schedule."dueAt", 'pending', 0, NOW(), NOW()
     FROM "rsvps" AS r
     JOIN "events" AS e ON e."uuid" = r."event"
+    JOIN "users" AS u ON u."uuid" = r."user"
     CROSS JOIN LATERAL ${reminderScheduleSql('e."startDate"')} AS schedule(kind, "dueAt")
     WHERE r."event" = :eventUuid
       AND r."emailRemindersEnabled" = TRUE
+      AND u."eventReminderEmailsEnabled" = TRUE
       AND schedule."dueAt" > NOW()
       AND schedule."dueAt" < e."startDate"
     ON CONFLICT ("rsvpId", "kind") DO NOTHING;

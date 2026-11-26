@@ -52,7 +52,7 @@ async function processReminder(claim) {
   const replacements = { id: claim.id, attempts: claim.attempts };
   const [rows] = await db.query(`
     SELECT reminder."dueAt", reminder."kind", schedule."dueAt" AS "expectedDueAt",
-           r."emailRemindersEnabled", u."email", u."state",
+           r."emailRemindersEnabled", u."eventReminderEmailsEnabled", u."email", u."state",
            e."title", e."location", e."startDate"
     FROM "event_reminders" AS reminder
     LEFT JOIN "rsvps" AS r ON r."id" = reminder."rsvpId"
@@ -66,7 +66,8 @@ async function processReminder(claim) {
   if (!target) return; // RSVP cancellation may have cascaded to the reminder.
 
   const start = target.startDate && new Date(target.startDate);
-  if (target.kind !== 'one_day' || !target.emailRemindersEnabled || !target.email || target.state !== 'ACTIVE'
+  if (target.kind !== 'one_day' || !target.emailRemindersEnabled
+      || !target.eventReminderEmailsEnabled || !target.email || target.state !== 'ACTIVE'
       || !start || start <= new Date()) {
     await db.query(`
       DELETE FROM "event_reminders"

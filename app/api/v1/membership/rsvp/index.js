@@ -105,7 +105,7 @@ router.route('/add').post(async (req, res, next) => {
       const rsvp = await RSVP.rsvpToEvent(
         req.user.uuid, currentEvent.uuid, emailRemindersEnabled, { transaction },
       );
-      // Only future reminder stages are scheduled for this RSVP.
+      // The schedule query also checks the account-wide email preference.
       if (emailRemindersEnabled) await scheduleRsvpReminders(db, rsvp.id, transaction);
       return currentEvent;
     });
