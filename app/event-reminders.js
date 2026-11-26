@@ -1,14 +1,8 @@
 // Keep the schedule in one place for RSVP creation, event edits, and the worker.
-// Day-of reminders go out at 9 AM Los Angeles time if the event has not started.
 function reminderScheduleSql(startDate) {
-  const dayOf = `(date_trunc('day', ${startDate} AT TIME ZONE 'America/Los_Angeles')
-    + INTERVAL '9 hours') AT TIME ZONE 'America/Los_Angeles'`;
   return `
     (VALUES
-      ('one_week', ${startDate} - INTERVAL '7 days'),
-      ('three_days', ${startDate} - INTERVAL '3 days'),
-      ('one_day', ${startDate} - INTERVAL '1 day'),
-      ('day_of', ${dayOf})
+      ('one_day', ${startDate} - INTERVAL '1 day')
     )`;
 }
 

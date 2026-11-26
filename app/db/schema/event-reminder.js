@@ -13,9 +13,7 @@ module.exports = (Sequelize, db) => db.define('eventReminder', {
   kind: {
     type: Sequelize.STRING(16),
     allowNull: false,
-    // Only for legacy db-init/backfill; the latest migration drops this DB default.
-    defaultValue: 'one_hour',
-    validate: { isIn: [['one_week', 'three_days', 'one_day', 'day_of']] },
+    validate: { isIn: [['one_day']] },
   },
   dueAt: {
     type: Sequelize.DATE,

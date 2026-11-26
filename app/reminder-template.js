@@ -16,13 +16,10 @@ function formatEventTime(startDate) {
 }
 
 const REMINDER_COPY = {
-  one_week: { heading: 'See you in a week.', timing: 'starts in one week' },
-  three_days: { heading: 'See you in three days.', timing: 'starts in three days' },
   one_day: { heading: 'See you tomorrow.', timing: 'starts tomorrow' },
-  day_of: { heading: 'See you today.', timing: 'starts today' },
 };
 
-function buildEventEmail({ event, kind, reminderKind = 'day_of' }) {
+function buildEventEmail({ event, kind, reminderKind = 'one_day' }) {
   const preview = kind === 'test';
   const confirmation = kind === 'confirmation';
   const title = String(event.title || 'ACM event').replace(/[\r\n]+/g, ' ').trim();
@@ -33,7 +30,7 @@ function buildEventEmail({ event, kind, reminderKind = 'day_of' }) {
   const safeWhen = escapeHtml(when);
   const safeWhere = escapeHtml(where);
   const safeUrl = escapeHtml(url);
-  const reminderCopy = REMINDER_COPY[reminderKind] || REMINDER_COPY.day_of;
+  const reminderCopy = REMINDER_COPY[reminderKind] || REMINDER_COPY.one_day;
   const heading = preview ? 'Your reminder preview'
     : (confirmation ? "You're on the list." : reminderCopy.heading);
   const intro = preview
@@ -116,7 +113,7 @@ function buildEventEmail({ event, kind, reminderKind = 'day_of' }) {
   };
 }
 
-function buildReminderEmail({ event, kind = 'day_of', preview = false }) {
+function buildReminderEmail({ event, kind = 'one_day', preview = false }) {
   return buildEventEmail({ event, kind: preview ? 'test' : 'reminder', reminderKind: kind });
 }
 

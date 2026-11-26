@@ -29,7 +29,7 @@ async function claimDueReminder() {
     WITH candidate AS (
       SELECT "id" FROM "event_reminders"
       WHERE "dueAt" <= NOW()
-        AND "kind" <> 'one_hour'
+        AND "kind" = 'one_day'
         AND (
           ("status" = 'pending' AND ("nextAttemptAt" IS NULL OR "nextAttemptAt" <= NOW()))
           OR ("status" = 'sending' AND "claimedAt" < NOW() - INTERVAL '5 minutes')
@@ -66,7 +66,7 @@ async function processReminder(claim) {
   if (!target) return; // RSVP cancellation may have cascaded to the reminder.
 
   const start = target.startDate && new Date(target.startDate);
-  if (!target.emailRemindersEnabled || !target.email || target.state !== 'ACTIVE'
+  if (target.kind !== 'one_day' || !target.emailRemindersEnabled || !target.email || target.state !== 'ACTIVE'
       || !start || start <= new Date()) {
     await db.query(`
       DELETE FROM "event_reminders"

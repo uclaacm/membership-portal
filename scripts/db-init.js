@@ -1,8 +1,8 @@
 /**
  * Runs db.sync() to create base tables before migrations execute.
- * This is needed because all migrations are ALTER TABLE operations — they
- * require the base schema to exist first. On a fresh database, db.sync()
- * creates all tables; on an existing database it is a no-op.
+ * This ensures base tables exist before migrations alter or backfill them.
+ * On a fresh database, db.sync() creates the tables; on an existing database
+ * it is a no-op.
  */
 const { setup } = require('../app/db');
 
