@@ -1,4 +1,4 @@
-jest.mock('../app/db', () => ({
+jest.mock('../../app/db', () => ({
   User: { findOne: jest.fn() },
   Activity: {},
   AuditLog: {},
@@ -8,30 +8,30 @@ jest.mock('../app/db', () => ({
   db: { transaction: jest.fn(), query: jest.fn() },
 }));
 
-jest.mock('../app/audit', () => ({ recordAudit: jest.fn(), describeChanges: jest.fn() }));
-jest.mock('../app/committees', () => ({ findUnknownCommittees: jest.fn() }));
-jest.mock('../app/api/v1/membership/user/validation', () => ({
+jest.mock('../../app/audit', () => ({ recordAudit: jest.fn(), describeChanges: jest.fn() }));
+jest.mock('../../app/committees', () => ({ findUnknownCommittees: jest.fn() }));
+jest.mock('../../app/api/v1/membership/user/validation', () => ({
   validatePublicProfileLookup: [],
   validateDirectoryLookup: [],
   validateUserProfileUpdate: [],
   validateCareerProfileUpdate: [],
 }));
-jest.mock('../app/event-reminders', () => ({ scheduleRsvpReminders: jest.fn() }));
-jest.mock('../app/reminder-mail', () => ({
+jest.mock('../../app/event-reminders', () => ({ scheduleRsvpReminders: jest.fn() }));
+jest.mock('../../app/reminder-mail', () => ({
   getReminderMailConfig: jest.fn(),
   sendReminderTest: jest.fn(),
   sendRSVPConfirmation: jest.fn(),
 }));
-jest.mock('../app/logger', () => ({ warn: jest.fn(), error: jest.fn() }));
+jest.mock('../../app/logger', () => ({ warn: jest.fn(), error: jest.fn() }));
 
-const { User, Event, RSVP, db } = require('../app/db');
-const { scheduleRsvpReminders } = require('../app/event-reminders');
+const { User, Event, RSVP, db } = require('../../app/db');
+const { scheduleRsvpReminders } = require('../../app/event-reminders');
 const {
   getReminderMailConfig, sendReminderTest, sendRSVPConfirmation,
-} = require('../app/reminder-mail');
-const { router: userRouter } = require('../app/api/v1/membership/user');
-const { router: rsvpRouter } = require('../app/api/v1/membership/rsvp');
-const { router: settingsRouter } = require('../app/api/v1/membership/settings');
+} = require('../../app/reminder-mail');
+const { router: userRouter } = require('../../app/api/v1/membership/user');
+const { router: rsvpRouter } = require('../../app/api/v1/membership/rsvp');
+const { router: settingsRouter } = require('../../app/api/v1/membership/settings');
 
 const handlerFor = (router, path, method) => {
   const route = router.stack.find((layer) => layer.route?.path === path)?.route;

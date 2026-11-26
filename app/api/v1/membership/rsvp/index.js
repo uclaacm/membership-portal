@@ -38,7 +38,7 @@ router.route('/event/:uuid').get((req, res, next) => {
 
   return Event.findByUUID(req.params.uuid)
     .then((event) => {
-      if (!event) throw new error.UserError('Event not found');
+      if (!event) throw new error.NotFound('Event not found');
 
       if (!req.user.isAdmin() && !canManageCommitteeResource(req.user, event.committee)) {
         throw new error.Forbidden('You do not have permission to view RSVPs for this event.');
@@ -92,19 +92,18 @@ router.route('/add').post(async (req, res, next) => {
         transaction,
         lock: transaction.LOCK.UPDATE,
       });
-      if (!currentEvent) throw new error.UserError('Event not found');
+      if (!currentEvent) throw new error.NotFound('Event not found');
 
       const now = new Date();
       if (now > currentEvent.startDate) {
-        throw new error.UserError('Cannot RSVP to an event that has already started');
+        throw new error.Conflict('Cannot RSVP to an event that has already started');
       }
 
       const rsvped = await RSVP.userRSVPedEvent(req.user.uuid, currentEvent.uuid, { transaction });
-      if (rsvped) throw new error.UserError('You have already RSVPed to this event');
+      if (rsvped) throw new error.Conflict('You have already RSVPed to this event');
 
-      const rsvp = await RSVP.rsvpToEvent(
-        req.user.uuid, currentEvent.uuid, emailRemindersEnabled, { transaction },
-      );
+      const rsvp = await RSVP.rsvpToEvent(req.user.uuid, currentEvent.uuid,
+        emailRemindersEnabled, { transaction });
       // The schedule query also checks the account-wide email preference.
       if (emailRemindersEnabled) await scheduleRsvpReminders(db, rsvp.id, transaction);
       return currentEvent;
@@ -145,16 +144,16 @@ router.route('/:uuid').delete((req, res, next) => {
   return Event.findByUUID(req.params.uuid)
     .then((event) => {
       if (!event) {
-        throw new error.UserError('Event not found');
+        throw new error.NotFound('Event not found');
       }
 
       const now = new Date();
-      if (now > event.startDate) throw new error.UserError('Cannot cancel RSVP to an event that has already started');
+      if (now > event.startDate) throw new error.Conflict('Cannot cancel RSVP to an event that has already started');
 
       // Check if the user has RSVPed to this event
       return RSVP.userRSVPedEvent(req.user.uuid, event.uuid)
         .then((rsvped) => {
-          if (!rsvped) throw new error.UserError('You have not RSVPed to this event');
+          if (!rsvped) throw new error.NotFound('You have not RSVPed to this event');
 
           // Cancel the RSVP
           return RSVP.cancelRSVP(req.user.uuid, event.uuid)

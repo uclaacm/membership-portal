@@ -111,7 +111,8 @@ module.exports = (Sequelize, db) => {
     return this.count({ where: { user, event }, ...options }).then((c) => c !== 0);
   };
 
-  RSVP.rsvpToEvent = function rsvpToEvent(user, event, emailRemindersEnabled = false, options = {}) {
+  RSVP.rsvpToEvent = function rsvpToEvent(user, event, emailRemindersEnabled = false,
+    options = {}) {
     return this.create({ user, event, emailRemindersEnabled }, options);
   };
 
